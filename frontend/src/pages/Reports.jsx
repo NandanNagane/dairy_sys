@@ -12,10 +12,10 @@ const Reports = () => {
   return (
     <div className="space-y-6">
       <div className="border-b pb-4">
-        <h1 className="text-3xl font-bold text-gray-900">
+        <h1 className="text-3xl font-bold text-foreground">
           {isAdmin ? 'Analytics & Reports' : 'My Reports'}
         </h1>
-        <p className="text-gray-600 mt-1">
+        <p className="text-muted-foreground mt-1">
           {isAdmin 
             ? 'Comprehensive analytics and reporting for the entire dairy operation.' 
             : 'Personal performance reports and milk collection analytics.'}
@@ -35,7 +35,7 @@ const Reports = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-muted-foreground">
             {isAdmin 
               ? 'Admin analytics and reporting interface will be implemented here' 
               : 'Farmer personal reports interface will be implemented here'}

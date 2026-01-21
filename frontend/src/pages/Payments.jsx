@@ -12,10 +12,10 @@ const Payments = () => {
   return (
     <div className="space-y-6">
       <div className="border-b pb-4">
-        <h1 className="text-3xl font-bold text-gray-900">
+        <h1 className="text-3xl font-bold text-foreground">
           {isAdmin ? 'Payment Management' : 'My Payments'}
         </h1>
-        <p className="text-gray-600 mt-1">
+        <p className="text-muted-foreground mt-1">
           {isAdmin 
             ? 'Process and manage farmer payments and billing.' 
             : 'View your payment history and outstanding balances.'}
@@ -35,7 +35,7 @@ const Payments = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-muted-foreground">
             {isAdmin 
               ? 'Admin payment management interface will be implemented here' 
               : 'Farmer payment history interface will be implemented here'}

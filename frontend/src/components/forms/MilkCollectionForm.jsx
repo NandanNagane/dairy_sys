@@ -122,18 +122,13 @@ const MilkCollectionForm = ({ rateCard, onSubmit, onSaveAndNext }) => {
         quantity: Number(data.quantity),
         fat: Number(data.fat),
         snf: data.snf ? Number(data.snf) : 8.5, // Default SNF if not provided
+        shift: data.shift,
       };
-
-      console.log("📤 Sending to API:", collectionData);
-      console.log("📊 Data types:", {
-        farmerId: typeof collectionData.farmerId,
-        quantity: typeof collectionData.quantity,
-        fat: typeof collectionData.fat,
-        snf: typeof collectionData.snf,
-      });
 
       // If parent provided custom onSubmit, use it; otherwise use default API call
       if (onSubmit) {
+      
+        
         await onSubmit(collectionData);
       } else {
         // Default behavior: call the API directly

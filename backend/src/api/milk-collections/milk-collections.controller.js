@@ -12,15 +12,16 @@ const createMilkCollection = async (req, res) => {
   try {
     // Debug logging
 
-    
+
     // Accept both frontend field names (farmerId, fat) and backend field names (userId, fatPercentage)
-    const { 
-      userId: userIdParam, 
+    const {
+      userId: userIdParam,
       farmerId,
-      quantity, 
-      fatPercentage: fatPercentageParam, 
+      quantity,
+      fatPercentage: fatPercentageParam,
       fat,
-      snf 
+      snf,
+      shift
     } = req.body;
 
     // Use farmerId if provided, otherwise use userId
@@ -28,39 +29,46 @@ const createMilkCollection = async (req, res) => {
     // Use fat if provided, otherwise use fatPercentage
     const fatPercentage = fat !== undefined ? fat : fatPercentageParam;
 
-    console.log('🔍 Parsed values:', { userId, quantity, fatPercentage, snf });
+    console.log('🔍 Parsed values:', { userId, quantity, fatPercentage, snf, shift });
 
     // Validate required fields
     if (!userId || !quantity || fatPercentage === undefined) {
       console.log('❌ Validation failed:', { userId, quantity, fatPercentage });
-      return res.status(400).json({ 
-        error: 'userId (or farmerId), quantity, and fatPercentage (or fat) are required' 
+      return res.status(400).json({
+        error: 'userId (or farmerId), quantity, and fatPercentage (or fat) are required'
       });
     }
 
     // Validate data types and ranges
     if (typeof quantity !== 'number' || quantity <= 0) {
-      return res.status(400).json({ 
-        error: 'Quantity must be a positive number' 
+      return res.status(400).json({
+        error: 'Quantity must be a positive number'
       });
     }
 
     if (typeof fatPercentage !== 'number' || fatPercentage < 0 || fatPercentage > 10) {
-      return res.status(400).json({ 
-        error: 'Fat percentage must be a number between 0 and 10' 
+      return res.status(400).json({
+        error: 'Fat percentage must be a number between 0 and 10'
       });
     }
 
     if (snf !== undefined && (typeof snf !== 'number' || snf < 0 || snf > 15)) {
-      return res.status(400).json({ 
-        error: 'SNF must be a number between 0 and 15' 
+      return res.status(400).json({
+        error: 'SNF must be a number between 0 and 15'
       });
     }
 
     // Validate userId is a string (CUID format expected)
     if (typeof userId !== 'string' || userId.trim() === '') {
-      return res.status(400).json({ 
-        error: 'userId must be a valid string ID' 
+      return res.status(400).json({
+        error: 'userId must be a valid string ID'
+      });
+    }
+
+    // Validate shift enum
+    if (shift && !['MORNING', 'EVENING'].includes(shift)) {
+      return res.status(400).json({
+        error: 'Shift must be either MORNING or EVENING'
       });
     }
 
@@ -80,7 +88,8 @@ const createMilkCollection = async (req, res) => {
         userId,
         quantity,
         fatPercentage,
-        snf: snf || 8.5 // Default SNF value
+        snf: snf || 8.5, // Default SNF value
+        shift: shift || 'MORNING' // Default to MORNING if not provided
       },
       include: {
         user: {
@@ -113,12 +122,13 @@ const createMilkCollection = async (req, res) => {
  */
 const getAllMilkCollections = async (req, res) => {
   try {
-    const { 
-      userId, 
-      startDate, 
-      endDate, 
+    const {
+      userId,
+      startDate,
+      endDate,
       isBilled,
-      page = 1, 
+      shift,
+      page = 1,
       limit = 10,
       sortBy = 'createdAt',
       sortOrder = 'desc'
@@ -129,9 +139,17 @@ const getAllMilkCollections = async (req, res) => {
 
     // Build where clause for filtering
     const where = {};
-    
-    if (userId) {
-      where.userId = userId;
+
+    // Role-based filtering logic
+    if (req.user.role === 'ADMIN') {
+      // Admin can filter by any userId
+      if (userId) {
+        where.userId = userId;
+      }
+    } else {
+      // Non-admins (Farmers) can ONLY see their own data
+      // We force their ID regardless of what they requested
+      where.userId = req.user.userId;
     }
 
     if (startDate || endDate) {
@@ -148,6 +166,11 @@ const getAllMilkCollections = async (req, res) => {
       where.isBilled = isBilled === 'true';
     }
 
+    // Add shift filter using enum
+    if (shift === 'morning' || shift === 'evening') {
+      where.shift = shift.toUpperCase(); // Convert to MORNING or EVENING
+    }
+
     // Calculate pagination
     const skip = (parseInt(page) - 1) * parseInt(limit);
     const take = parseInt(limit);
@@ -161,8 +184,41 @@ const getAllMilkCollections = async (req, res) => {
       orderBy.createdAt = 'desc';
     }
 
-    // Get milk collections with pagination
-    const [milkCollections, totalCount] = await Promise.all([
+    // // Get milk collections with pagination
+    // const milkCollections = await prisma.milkCollection.findMany({
+    //   where,
+    //   include: {
+    //     user: {
+    //       select: {
+    //         id: true,
+    //         name: true,
+    //         email: true
+    //       }
+    //     }
+    //   },
+    //   orderBy,
+    //   skip,
+    //   take,
+    // });
+
+    // // Get total count
+    // const totalCount = await prisma.milkCollection.count({ where });
+
+    // // Calculate summary statistics
+    // const summary = await prisma.milkCollection.aggregate({
+    //   where,
+    //   _sum: {
+    //     quantity: true
+    //   },
+    //   _avg: {
+    //     fatPercentage: true,
+    //     snf: true
+    //   },
+    //   _count: true
+    // });
+
+    // Takes ~100ms total (all run simultaneously)
+    const [milkCollections, totalCount, summary] = await Promise.all([
       prisma.milkCollection.findMany({
         where,
         include: {
@@ -170,29 +226,31 @@ const getAllMilkCollections = async (req, res) => {
             select: {
               id: true,
               name: true,
-              email: true
-            }
-          }
+              email: true,
+            },
+          },
         },
         orderBy,
         skip,
-        take
+        take,
       }),
-      prisma.milkCollection.count({ where })
+
+      prisma.milkCollection.count({ where }),
+
+      prisma.milkCollection.aggregate({
+        where,
+        _sum: {
+          quantity: true,
+        },
+        _avg: {
+          fatPercentage: true,
+          snf: true,
+        },
+        _count: true,
+      }),
     ]);
 
-    // Calculate summary statistics
-    const summary = await prisma.milkCollection.aggregate({
-      where,
-      _sum: {
-        quantity: true
-      },
-      _avg: {
-        fatPercentage: true,
-        snf: true
-      },
-      _count: true
-    });
+    
 
     const totalPages = Math.ceil(totalCount / take);
 
@@ -228,7 +286,7 @@ const getMilkCollectionById = async (req, res) => {
   try {
     const { id } = req.params;
     console.log(id);
-    
+
     const milkCollection = await prisma.milkCollection.findUnique({
       where: { id },
       include: {
@@ -278,8 +336,8 @@ const updateMilkCollection = async (req, res) => {
 
     if (quantity !== undefined) {
       if (typeof quantity !== 'number' || quantity <= 0) {
-        return res.status(400).json({ 
-          error: 'Quantity must be a positive number' 
+        return res.status(400).json({
+          error: 'Quantity must be a positive number'
         });
       }
       updateData.quantity = quantity;
@@ -287,8 +345,8 @@ const updateMilkCollection = async (req, res) => {
 
     if (fatPercentage !== undefined) {
       if (typeof fatPercentage !== 'number' || fatPercentage < 0 || fatPercentage > 10) {
-        return res.status(400).json({ 
-          error: 'Fat percentage must be a number between 0 and 10' 
+        return res.status(400).json({
+          error: 'Fat percentage must be a number between 0 and 10'
         });
       }
       updateData.fatPercentage = fatPercentage;
@@ -296,8 +354,8 @@ const updateMilkCollection = async (req, res) => {
 
     if (snf !== undefined) {
       if (typeof snf !== 'number' || snf < 0 || snf > 15) {
-        return res.status(400).json({ 
-          error: 'SNF must be a number between 0 and 15' 
+        return res.status(400).json({
+          error: 'SNF must be a number between 0 and 15'
         });
       }
       updateData.snf = snf;

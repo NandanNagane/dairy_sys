@@ -193,7 +193,7 @@ frontend/src/
 │   ├── api.js                           # API client
 │   └── utils.js                         # Utilities
 ├── index.css                            # Theme & global styles
-├── App.css                              # Tailwind theme config
+├── index.css                              # Tailwind theme config
 └── DESIGN_SYSTEM.md                     # Full documentation
 ```
 

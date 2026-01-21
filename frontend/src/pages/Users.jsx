@@ -5,7 +5,7 @@ import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import AddFarmerDialog from '../components/forms/AddFarmerDialog';
+import AddFarmerDialog from '../components/dialogs/AddFarmerDialog';
 import {
   Dialog,
   DialogContent,
@@ -25,11 +25,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '../components/ui/alert-dialog';
-import { 
-  Users as UsersIcon, 
-  Plus, 
-  Pencil, 
-  Trash2, 
+import {
+  Users as UsersIcon,
+  Plus,
+  Pencil,
+  Trash2,
   Loader2,
   Search,
   UserPlus,
@@ -48,7 +48,7 @@ const Users = () => {
   const createUserMutation = useCreateUser();
   const updateUserMutation = useUpdateUser();
   const deleteUserMutation = useDeleteUser();
-  
+
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -91,9 +91,9 @@ const Users = () => {
         phone: formData.phone
       };
 
-      await updateUserMutation.mutateAsync({ 
-        userId: selectedUser.id, 
-        userData: updateData 
+      await updateUserMutation.mutateAsync({
+        userId: selectedUser.id,
+        userData: updateData
       });
       setEditDialogOpen(false);
       setSelectedUser(null);
@@ -137,8 +137,8 @@ const Users = () => {
 
 
     const matchesSearch = (user.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         (user.email || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         (user.phone || '').toLowerCase().includes(searchQuery.toLowerCase());
+      (user.email || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (user.phone || '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesSearch;
   });
 
@@ -152,7 +152,7 @@ const Users = () => {
               Manage farmer accounts and contact information
             </p>
           </div>
-          
+
           <AddFarmerDialog
             trigger={
               <Button>
