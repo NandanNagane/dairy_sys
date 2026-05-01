@@ -16,6 +16,7 @@ import milkCollectionRoutes from './api/milk-collections/milk-collections.routes
 import paymentRoutes from './api/payments/payments.routes.js';
 import expenseRoutes from './api/expenses/expenses.routes.js';
 import reportRoutes from './api/reports/reports.routes.js';
+import inventoryRoutes from './api/inventory/inventory.routes.js';
 
 // Create Express app
 const app = express();
@@ -77,10 +78,11 @@ app.use('/api/v1/milk-collections', milkCollectionRoutes);
 app.use('/api/v1', paymentRoutes); // For billing and payments
 app.use('/api/v1/expenses', expenseRoutes);
 app.use('/api/v1/reports', reportRoutes);
+app.use('/api/v1/inventory', inventoryRoutes);
 
 // 404 handler
 app.use('*', (req, res) => {
-  res.status(404).json({ 
+  res.status(404).json({
     error: 'Route not found',
     message: `The route ${req.originalUrl} does not exist on this server.`
   });
@@ -89,22 +91,22 @@ app.use('*', (req, res) => {
 // Global error handler
 app.use((err, req, res, next) => {
   console.error('Error:', err);
-  
+
   if (err.name === 'JsonWebTokenError') {
     return res.status(401).json({ error: 'Invalid token' });
   }
-  
+
   if (err.name === 'TokenExpiredError') {
     return res.status(401).json({ error: 'Token expired' });
   }
-  
+
   if (err.code === 'P2002' && err.meta?.target) {
-    return res.status(400).json({ 
+    return res.status(400).json({
       error: 'Duplicate entry',
       message: `A record with this ${err.meta.target.join(', ')} already exists.`
     });
   }
-  
+
   const statusCode = err.statusCode || 500;
   res.status(statusCode).json({
     error: err.message || 'Internal server error',

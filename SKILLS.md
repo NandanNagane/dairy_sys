@@ -1,40 +1,40 @@
 # Antigravity Agent Skills Map
 
-The following capabilities are available in the `.agent/skills/` directory. Prioritize using these skills over writing scripts from scratch.
+These skills are installed in `.agent/skills/`. Use them for their respective tasks:
 
 ## 🏗️ Core Development
-- **javascript-typescript**: Standards for React, Node.js, and general JS/TS logic.
-- **backend-development**: Patterns for Express controllers, services, and middleware.
-- **api-scaffolding**: Generates boilerplate for new REST API endpoints.
-- **database-design**: Schema optimization and relationship modeling for Prisma/PostgreSQL.
-- **database-migrations**: Handling schema changes safely.
-- **frontend-design**: UI/UX patterns and component design guidelines.
+- **javascript-typescript**: Strict ES6+ and React 19 patterns.
+- **backend-development**: Express + Prisma service patterns.
+- **api-scaffolding**: Generates `route.js`, `controller.js`, and `service.js` boilerplate.
+- **database-design**: Schema modeling for Milk Collections & Farmer Payments.
+- **database-migrations**: Safe Prisma migration workflows.
+- **frontend-design**: Shadcn UI component implementation and responsive layouts.
 
 ## 🛡️ Quality & Security
-- **data-validation-suite**: Generating Zod schemas for forms and API inputs.
-- **backend-api-security**: Auth validation, rate limiting, and security best practices.
-- **code-review-ai**: analyzing pull requests or diffs for issues.
-- **code-refactoring**: Modernizing legacy code or cleaning up technical debt.
-- **debugging-toolkit**: Tools for diagnosing React state or backend errors.
-- **dependency-management**: Handling npm package updates and versions.
+- **data-validation-suite**: Zod schema generation for `MilkCollection` and `User` models.
+- **backend-api-security**: JWT validation, Rate limiting (express-rate-limit).
+- **code-review-ai**: Automated PR analysis.
+- **code-refactoring**: Migrating legacy `useState` logic to TanStack Query.
+- **debugging-toolkit**: Diagnosing React Query cache issues.
+- **dependency-management**: Managing `package.json` updates safely.
 
 ## 🧪 Testing
-- **unit-testing**: Writing Jest/Vitest unit tests.
-- **webapp-testing**: E2E testing workflows (Playwright/Cypress).
+- **unit-testing**: Vitest config for testing calculations (Fat/SNF rates).
+- **webapp-testing**: End-to-End flows for "Add Collection" -> "Print Receipt".
 - **tdd-workflows**: Test-Driven Development patterns.
-- **api-testing-observability**: monitoring and integration testing for APIs.
+- **api-testing-observability**: Endpoint health checks.
 
-## 📊 Business & Reporting
-- **business-analytics**: Generating dashboard logic and statistical queries.
-- **xlsx**: Creating Excel exports (Payment reports, Milk collections).
-- **pdf**: Generating PDF documents (Receipts, Invoices).
+## 📊 Reports & Documents
+- **xlsx**: Generating Monthly Payment Excel sheets for admins.
+- **pdf**: Creating PDF receipts using `pdfkit`.
+- **business-analytics**: Dashboard aggregation queries (Daily Liters, Total Payout).
 
-## 🚀 DevOps & Infrastructure
-- **cicd-automation**: Github Actions and CI/CD pipeline configuration.
-- **cloud-infrastructure**: Infrastructure as Code (IaC) and cloud setup.
-- **deployment-strategies**: Blue/green deployments, rollbacks, and release management.
+## 🚀 Ops & Infrastructure
+- **cicd-automation**: GitHub Actions for testing and linting.
+- **cloud-infrastructure**: Deployment configs (Vercel/Railway).
+- **deployment-strategies**: Zero-downtime deployment checks.
 
-## 🛠️ Meta Tools
-- **code-documentation**: Generating JSDoc, API docs, and READMEs.
-- **skill-creator**: Templates for creating NEW custom skills for this project.
-- **mcp-builder**: Tools for building new MCP server integrations.
+## 🛠️ Custom Tooling
+- **skill-creator**: Template for building new custom skills.
+- **mcp-builder**: Tools for creating new Model Context Protocol servers.
+- **code-documentation**: Auto-generating API docs for the frontend team.

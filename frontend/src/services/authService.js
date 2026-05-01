@@ -17,7 +17,7 @@ export const authAPI = {
   // Login user
   login: async (credentials) => {
     const response = await apiClient.post('/auth/login', credentials);
-    console.log(response.data);
+  
     
     return response.data;
   },

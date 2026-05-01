@@ -79,3 +79,55 @@ model Expense {
   user   User   @relation(fields: [userId], references: [id],onDelete: Cascade)
   userId String
 }
+
+// INVENTORY ENUMS
+enum InventoryCategory {
+  FEED
+  MEDICINE
+  SUPPLEMENT
+  EQUIPMENT
+  OTHER
+}
+
+enum InventoryActionType {
+  ADD        // New stock purchase
+  CONSUME    // Daily usage
+  ADJUST     // Correction/shrinkage
+  EXPIRED    // Expired stock removal
+}
+
+// INVENTORY MODELS
+model InventoryItem {
+  id            String            @id @default(cuid())
+  name          String
+  category      InventoryCategory
+  quantity      Float             @default(0)
+  unit          String            // kg, liters, bags, bottles
+  minQuantity   Float             @default(0) // Low stock threshold
+  pricePerUnit  Float             // Cost price
+  supplier      String?           // Vendor name
+  supplierPhone String?           // For WhatsApp integration
+  expiryDate    DateTime?
+  lastRestocked DateTime          @default(now())
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  logs          InventoryLog[]
+
+  @@index([category])
+  @@index([quantity])
+}
+
+model InventoryLog {
+  id             String              @id @default(cuid())
+  itemId         String
+  actionType     InventoryActionType
+  quantityChange Float               // Positive for ADD, negative for others
+  reason         String?
+  performedBy    String              // Admin user ID
+  createdAt      DateTime            @default(now())
+
+  item           InventoryItem       @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId, createdAt])
+}
