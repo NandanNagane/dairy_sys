@@ -13,7 +13,8 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import MilkCollectionForm from "../forms/MilkCollectionForm";
-import AddFarmerDialog from "../forms/AddFarmerDialog";
+import AddMilkCollectionDialog from "../dialogs/AddMilkCollectionDialog";
+import AddFarmerDialog from "../dialogs/AddFarmerDialog";
 import { toast } from "sonner";
 import {
   Milk,
@@ -27,9 +28,9 @@ import {
 } from "lucide-react";
 
 // Import TanStack Query hooks
-import { 
-  useDashboardStats, 
-  useCreateMilkCollection 
+import {
+  useDashboardStats,
+  useCreateMilkCollection
 } from '../../hooks/queries/useMilkCollections';
 import { useCreateUser } from '../../hooks/queries/useUsers';
 
@@ -38,11 +39,11 @@ const AdminDashboard = () => {
   const [addFarmerDialogOpen, setAddFarmerDialogOpen] = React.useState(false);
 
   // Fetch dashboard stats using TanStack Query
-  const { 
-    data: dashboardData, 
-    isLoading, 
+  const {
+    data: dashboardData,
+    isLoading,
     isError,
-    error 
+    error
   } = useDashboardStats();
 
   // Milk collection mutation
@@ -54,10 +55,10 @@ const AdminDashboard = () => {
   const handleMilkCollectionSubmit = async (data) => {
     try {
       console.log('📥 AdminDashboard received data:', data);
-      
+
       // Create collection (optimistic update happens automatically)
       await createMilkCollection.mutateAsync(data);
-      
+
       // Close dialog on success
       setDialogOpen(false);
     } catch (error) {
@@ -78,7 +79,7 @@ const AdminDashboard = () => {
         ...formData,
         role: 'FARMER'
       });
-      
+
       setAddFarmerDialogOpen(false);
     } catch (error) {
       // Error handling is done in the mutation
@@ -147,9 +148,8 @@ const AdminDashboard = () => {
           unit="L"
           icon={Milk}
           trend={dashboardData.percentageChange >= 0 ? "up" : "down"}
-          trendValue={`${dashboardData.percentageChange >= 0 ? "+" : ""}${
-            dashboardData.percentageChange
-          }% from yesterday`}
+          trendValue={`${dashboardData.percentageChange >= 0 ? "+" : ""}${dashboardData.percentageChange
+            }% from yesterday`}
           variant={dashboardData.percentageChange >= 0 ? "success" : "default"}
         />
         <KPICard
@@ -209,29 +209,22 @@ const AdminDashboard = () => {
         <CardContent>
           <div className="grid gap-4 md:grid-cols-3">
             {/* Record Collection Dialog */}
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-              <DialogTrigger asChild>
+            <AddMilkCollectionDialog
+              open={dialogOpen}
+              onOpenChange={setDialogOpen}
+              trigger={
                 <Button
                   className="h-auto py-4 flex flex-col items-start"
                   variant="outline"
                 >
-                  <Milk className="h-6 w-6 mb-2" />
+                  <Milk className="h-6 w-6 " />
                   <span className="font-semibold">Record Collection</span>
                   <span className="text-xs text-muted-foreground">
                     Add new milk entry
                   </span>
                 </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>Record Milk Collection</DialogTitle>
-                  <DialogDescription>
-                    Add a new milk collection entry for a farmer.
-                  </DialogDescription>
-                </DialogHeader>
-                <MilkCollectionForm onSubmit={handleMilkCollectionSubmit} />
-              </DialogContent>
-            </Dialog>
+              }
+            />
 
             <Button
               className="h-auto py-4 flex flex-col items-start"

@@ -12,7 +12,6 @@ export const milkCollectionKeys = {
   list: (filters) => [...milkCollectionKeys.lists(), filters],
   details: () => [...milkCollectionKeys.all, 'detail'],
   detail: (id) => [...milkCollectionKeys.details(), id],
-  farmer: (farmerId) => [...milkCollectionKeys.all, 'farmer', farmerId],
   stats: () => [...milkCollectionKeys.all, 'stats'],
   dashboardStats: () => ['dashboardStats'],
 };
@@ -49,25 +48,6 @@ export const useMilkCollection = (collectionId) => {
     queryFn: () => milkCollectionAPI.getCollectionById(collectionId),
     enabled: !!collectionId,
     staleTime: 5 * 60 * 1000,
-  });
-};
-
-/**
- * Fetch farmer's milk collections
- * @param {string} farmerId - Farmer ID
- * @param {Object} params - Query parameters
- */
-export const useFarmerCollections = (farmerId, params = {}) => {
-  return useQuery({
-    queryKey: milkCollectionKeys.farmer(farmerId),
-    queryFn: () => milkCollectionAPI.getFarmerCollections(farmerId, params),
-    enabled: !!farmerId,
-    staleTime: 5 * 60 * 1000,
-    select: (data) => ({
-      collections: data.milkCollections || [],
-      summary: data.summary,
-      pagination: data.pagination,
-    }),
   });
 };
 

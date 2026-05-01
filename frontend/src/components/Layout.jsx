@@ -25,6 +25,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { cn } from "../lib/utils";
+import { ModeToggle } from "./ui/toggle.jsx";
 
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -122,7 +123,7 @@ const Layout = () => {
   const navigation = getNavigationItems();
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       {/* Mobile sidebar */}
       <div
         className={cn(
@@ -131,7 +132,7 @@ const Layout = () => {
         )}
       >
         <div className="fixed inset-0 bg-gray-600 bg-opacity-75" />
-        <div className="fixed inset-y-0 left-0 flex w-64 flex-col bg-white shadow-xl">
+        <div className="fixed inset-y-0 left-0 flex w-64 flex-col bg-sidebar shadow-xl">
           <div className="flex h-16 items-center justify-between px-6 border-b">
             <h1 className="text-xl font-semibold">
               {user?.role === "ADMIN" ? "Admin Panel" : "Farmer Portal"}
@@ -143,6 +144,7 @@ const Layout = () => {
             >
               <X className="h-6 w-6" />
             </Button>
+      
           </div>
           <nav className="flex-1 px-4 py-4 space-y-1">
             {navigation.map((item) => {
@@ -171,9 +173,9 @@ const Layout = () => {
 
       {/* Desktop sidebar */}
       <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
-        <div className="flex flex-col flex-grow bg-white border-r shadow-sm">
+        <div className="flex flex-col flex-grow bg-sidebar border-sidebar-border shadow-sm">
           <div className="flex h-16 items-center px-6 border-b">
-            <h1 className="text-xl font-semibold text-gray-900">
+            <h1 className="text-xl font-semibold text-sidebar-foreground">
               {user?.role === "ADMIN" ? "Admin Panel" : "Farmer Portal"}
             </h1>
           </div>
@@ -205,7 +207,7 @@ const Layout = () => {
         <OfflineBanner />
 
         {/* Top header */}
-        <div className="sticky top-0 z-40 bg-white border-b shadow-sm">
+        <div className="sticky top-0 z-40 bg-background border-b shadow-sm">
           <div className="flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
             <Button
               variant="ghost"
@@ -223,7 +225,7 @@ const Layout = () => {
                   <User className="h-5 w-5" />
                 </div>
                 <div className="hidden sm:block">
-                  <p className="text-sm font-medium text-gray-900">
+                  <p className="text-sm font-medium text-foreground">
                     {user?.firstName} {user?.lastName}
                   </p>
                   <Badge variant="outline" className="mt-0.5">
@@ -235,6 +237,8 @@ const Layout = () => {
                 <LogOut className="h-4 w-4 mr-2" />
                 Logout
               </Button>
+
+            <ModeToggle />
             </div>
           </div>
         </div>

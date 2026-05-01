@@ -8,7 +8,6 @@ export const useAuthStore = create(
     (set, get) => ({
       // State
       user: null,
-      token: null,
       isAuthenticated: false,    
       isLoading: false,
       error: null,
@@ -21,14 +20,12 @@ export const useAuthStore = create(
     try {
       const data = await authAPI.login(credentials); // { token, user }
 
-      // Token is stored in HTTP-only cookie by backend
-      // Only store user data in state (not localStorage for security)
+    
       console.log('✅ Login successful - User data:', data.user);
       console.log('🔍 User role from backend:', data.user.role);
       
       set({
         user: data.user,
-        token: null, // Don't store token in state, rely on cookie
         isAuthenticated: true,
       });
       return true; // success
@@ -41,7 +38,7 @@ export const useAuthStore = create(
         error: message,
         isAuthenticated: false,
         user: null,
-        token: null,
+
       });
       return false; // do NOT throw; signal failure
     } finally {
@@ -54,11 +51,10 @@ export const useAuthStore = create(
         try {
           const response = await authAPI.register(userData);
           const { user } = response;
-          
-          // Token is stored in HTTP-only cookie by backend
+  
           set({
             user,
-            token: null, // Don't store token, rely on cookie
+    
             isAuthenticated: true,
             isLoading: false,
             error: null,
@@ -83,7 +79,7 @@ export const useAuthStore = create(
           // Token is stored in HTTP-only cookie by backend
           set({
             user,
-            token: null, // Don't store token, rely on cookie
+     // Don't store token, rely on cookie
             isAuthenticated: true,
             isLoading: false,
             error: null,
@@ -109,7 +105,7 @@ export const useAuthStore = create(
           // Clear state (no localStorage to clear, using cookies only)
           set({
             user: null,
-            token: null,
+    
             isAuthenticated: false,
             isLoading: false,
             error: null,

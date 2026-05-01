@@ -14,7 +14,7 @@ export const ProtectedRoute = ({ children, requiredRole = null }) => {
       </div>
     );
   }
-
+  
   // Redirect to login if not authenticated
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;

@@ -233,7 +233,7 @@ const badgeVariants = cva(
 
 ### Example: Customizing Theme Colors
 ```css
-/* src/index.css or src/App.css */
+/* src/index.css  */
 :root {
   --primary: 142 76% 36%;        /* Green for dairy/success */
   --destructive: 0 84% 60%;      /* Red for errors */
@@ -284,7 +284,7 @@ const badgeVariants = cva(
   "style": "new-york",
   "tailwind": {
     "config": "",
-    "css": "src/App.css",
+    "css": "src/index.css",
     "baseColor": "neutral",
     "cssVariables": true
   },

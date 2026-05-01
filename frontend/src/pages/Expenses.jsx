@@ -7,8 +7,8 @@ const Expenses = () => {
   return (
     <div className="space-y-6">
       <div className="border-b pb-4">
-        <h1 className="text-3xl font-bold text-gray-900">Expenses</h1>
-        <p className="text-gray-600 mt-1">
+        <h1 className="text-3xl font-bold text-foreground">Expenses</h1>
+        <p className="text-muted-foreground mt-1">
           Track and manage dairy operation expenses.
         </p>
       </div>
@@ -24,7 +24,7 @@ const Expenses = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-muted-foreground">
             Expense management interface will be implemented here
           </div>
         </CardContent>
