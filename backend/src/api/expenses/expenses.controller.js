@@ -10,6 +10,7 @@ import prisma from '../../config/prisma.js';
 const createExpense = async (req, res) => {
   try {
     const { description, amount, category, date } = req.body;
+    const userId = req.user.userId; // authenticateToken sets req.user.userId from JWT payload
 
     // Validate required fields
     if (!description || !amount) {
@@ -36,13 +37,14 @@ const createExpense = async (req, res) => {
       }
     }
 
-    // Create expense record
+    // Create expense record — userId is required by the Expense model
     const expense = await prisma.expense.create({
       data: {
         description: description.trim(),
         amount,
         category: category ? category.trim() : null,
-        date: expenseDate
+        date: expenseDate,
+        userId,          // ← connect to the authenticated user
       }
     });
 
