@@ -184,38 +184,7 @@ const getAllMilkCollections = async (req, res) => {
       orderBy.createdAt = 'desc';
     }
 
-    // // Get milk collections with pagination
-    // const milkCollections = await prisma.milkCollection.findMany({
-    //   where,
-    //   include: {
-    //     user: {
-    //       select: {
-    //         id: true,
-    //         name: true,
-    //         email: true
-    //       }
-    //     }
-    //   },
-    //   orderBy,
-    //   skip,
-    //   take,
-    // });
-
-    // // Get total count
-    // const totalCount = await prisma.milkCollection.count({ where });
-
-    // // Calculate summary statistics
-    // const summary = await prisma.milkCollection.aggregate({
-    //   where,
-    //   _sum: {
-    //     quantity: true
-    //   },
-    //   _avg: {
-    //     fatPercentage: true,
-    //     snf: true
-    //   },
-    //   _count: true
-    // });
+   // Get milk collections with pagination
 
     // Takes ~100ms total (all run simultaneously)
     const [milkCollections, totalCount, summary] = await Promise.all([

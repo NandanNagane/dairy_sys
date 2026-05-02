@@ -13,6 +13,7 @@ export const paymentKeys = {
   detail: (id) => [...paymentKeys.details(), id],
   farmer: (farmerId) => [...paymentKeys.all, 'farmer', farmerId],
   stats: () => [...paymentKeys.all, 'stats'],
+  financeSummary: () => [...paymentKeys.all, 'finance-summary'],
   pending: () => [...paymentKeys.all, 'pending'],
   completed: () => [...paymentKeys.all, 'completed'],
 };
@@ -62,6 +63,17 @@ export const useFarmerPayments = (farmerId, params = {}) => {
 };
 
 /**
+ * Fetch finance page summary stats (stat cards)
+ */
+export const useFinanceSummary = () => {
+  return useQuery({
+    queryKey: paymentKeys.financeSummary(),
+    queryFn: () => paymentAPI.getFinanceSummary(),
+    staleTime: 60 * 1000, // 1 minute — fresh enough for a dashboard
+  });
+};
+
+/**
  * Fetch payment statistics
  */
 export const usePaymentStats = (params = {}) => {
@@ -83,6 +95,33 @@ export const usePendingPayments = (params = {}) => {
     select: (data) => data.payments || [],
   });
 };
+
+/**
+ * Farmer: fetch own paginated payments (scoped by cookie token)
+ */
+export const useMyPayments = (params = {}) => {
+  return useQuery({
+    queryKey: [...paymentKeys.all, 'my', params],
+    queryFn: () => paymentAPI.getMyPayments(params),
+    staleTime: 2 * 60 * 1000,
+    select: (data) => ({
+      payments: data.payments || [],
+      pagination: data.pagination,
+    }),
+  });
+};
+
+/**
+ * Farmer: fetch own summary stats
+ */
+export const useMyPaymentSummary = () => {
+  return useQuery({
+    queryKey: [...paymentKeys.all, 'my-summary'],
+    queryFn: () => paymentAPI.getMyPaymentSummary(),
+    staleTime: 60 * 1000,
+  });
+};
+
 
 // ============================================
 // MUTATIONS
@@ -173,6 +212,27 @@ export const useDeletePayment = () => {
     
     onError: (error) => {
       toast.error(error.response?.data?.error || 'Failed to delete payment');
+    },
+  });
+};
+
+/**
+ * Bulk process pending → paid
+ */
+export const useProcessBulkPayout = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (paymentIds = []) => paymentAPI.processBulkPayout(paymentIds),
+
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: paymentKeys.all });
+      queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
+      toast.success(data.message || 'Bulk payout processed!');
+    },
+
+    onError: (error) => {
+      toast.error(error.response?.data?.error || 'Failed to process bulk payout');
     },
   });
 };

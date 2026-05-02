@@ -8,7 +8,13 @@ export const paymentAPI = {
     return response.data;
   },
 
-  // Get all payments (Admin only)
+  // Get finance page summary stats (Admin only)
+  getFinanceSummary: async () => {
+    const response = await apiClient.get('/payments/finance/summary');
+    return response.data;
+  },
+
+  // Get all payments with filters & pagination (Admin only)
   getAllPayments: async (params = {}) => {
     const response = await apiClient.get('/payments', { params });
     return response.data;
@@ -23,6 +29,24 @@ export const paymentAPI = {
   // Update payment status (Admin only)
   updatePaymentStatus: async (id, statusData) => {
     const response = await apiClient.patch(`/payments/${id}`, statusData);
+    return response.data;
+  },
+
+  // Bulk mark PENDING → PAID (Admin only)
+  processBulkPayout: async (paymentIds = []) => {
+    const response = await apiClient.post('/payments/bulk-payout', { paymentIds });
+    return response.data;
+  },
+
+  // Farmer: get own paginated payments
+  getMyPayments: async (params = {}) => {
+    const response = await apiClient.get('/payments/my', { params });
+    return response.data;
+  },
+
+  // Farmer: get own summary stats
+  getMyPaymentSummary: async () => {
+    const response = await apiClient.get('/payments/my/summary');
     return response.data;
   },
 };

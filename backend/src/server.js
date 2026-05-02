@@ -57,7 +57,7 @@ const limiter = rateLimit({
   max: 100, // Limit each IP to 100 requests per windowMs 
   message: 'Too many requests from this IP, please try again later.'
 });
-app.use(limiter);
+// app.use(limiter);
 
 // Body parsing middleware
 app.use(express.json({ limit: '10mb' }));

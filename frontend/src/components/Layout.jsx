@@ -23,6 +23,7 @@ import {
   Wifi,
   Settings,
   ChevronDown,
+  IndianRupee,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { ModeToggle } from "./ui/toggle.jsx";
@@ -69,10 +70,16 @@ const Layout = () => {
           label: "Inventory",
         },
         {
-          name: "Finance",
+          name: "Payments",
           href: "/payments",
+          icon: IndianRupee,
+          label: "Payments",
+        },
+          {
+          name: "Expenses",
+          href: "/expenses",
           icon: CreditCard,
-          label: "Finance & Payouts",
+          label: "Expenses",
         },
         {
           name: "Reports",
